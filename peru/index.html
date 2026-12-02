@@ -297,6 +297,38 @@
     .pin.home.on svg { filter: drop-shadow(0 0 4px #fff); }
     .lbl.home { display: block; color: #fff; font-size: 12.5px; }
 
+    /* done */
+    .pin.done span { opacity: 0.5; }
+    .pin .ck {
+      position: absolute; right: 0; top: 0; width: 14px; height: 14px; border-radius: 3px;
+      background: #4fd68a; color: #000; font: 700 11px/14px var(--font-mono); text-align: center;
+      box-shadow: 0 0 0 1.5px #000;
+    }
+    .lbl.done { color: var(--fg-3); text-decoration: line-through; text-decoration-color: rgba(79, 214, 138, 0.9); }
+    .card .donetag, .plist .donetag { color: #4fd68a; }
+    .card .acts .dn[aria-pressed="true"] { border-color: #4fd68a; color: #4fd68a; }
+    .tool button[aria-pressed="true"] { background: var(--fg); color: #000; }
+    .donebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; padding: 12px 14px; border: 1px solid var(--line-2); }
+    .donebar b { font-weight: 400; color: #4fd68a; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .donebar button { height: 32px; padding: 0 12px; border: 1px solid var(--line-2); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .donebar button:focus-visible { outline: 1px solid var(--sun); }
+    .donebar small { flex-basis: 100%; color: var(--fg-3); font-size: 12px; line-height: 1.5; }
+
+    /* neighborhood outlines */
+    .hoodlbl {
+      font: 400 10.5px/1.1 var(--font-mono);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+    .hoodlbl.hood { color: rgba(244, 166, 42, 0.75); }
+    .zh .hoodlbl { display: block; }
+
     /* holographic casino stars */
     .pin.holo { filter: drop-shadow(0 0 5px rgba(190, 150, 255, 0.95)) drop-shadow(0 0 1px #fff); }
     .pin.holo .h {
@@ -531,6 +563,7 @@
         <div class="tool">
           <button type="button" id="locate">Find me</button>
           <button type="button" id="must" aria-pressed="false">Must-dos</button>
+          <button type="button" id="hideDone" aria-pressed="false">Hide done</button>
         </div>
         <article class="card" id="card" hidden aria-live="polite"></article>
       </div>
@@ -564,7 +597,14 @@
 
       <section>
         <div class="label"><span class="n">04</span>Everything</div>
-        <div id="lists"></div>
+        <div>
+          <div class="donebar">
+            <span><b id="doneN">0</b> of <span id="doneOf">0</span> done</span>
+            <button type="button" id="shareDone">Share my list</button>
+            <small>Tap "Mark done" on any place. Your checks save on this phone. Share your list and anyone who opens the link gets your checks added to theirs.</small>
+          </div>
+          <div id="lists"></div>
+        </div>
       </section>
     </main>
 
@@ -596,6 +636,7 @@
     const AREAS = [{"name":"Centro","tag":"Old Lima, daytime only","lat":-12.0472,"lng":-77.0315,"z":16,"vibe":"The colonial center. Yellow buildings, wooden balconies, a church every other block and riot police parked outside the palace. Packed all day, dead after dark.","best":"9:30 to 6. The palace guard change is at 11:45.","safe":"Stay on the Plaza de Armas, Jirón de la Unión, Plaza San Martín line. Don't walk into Rímac or east of Av. Abancay. Uber in, Uber out, gone by 6:30."},{"name":"Barrio Chino","tag":"Dim sum and pickpockets","lat":-12.0512,"lng":-77.0254,"z":17,"vibe":"Lima's Chinatown, under the red arch on Calle Capón. Dim sum halls, bakeries, herb shops, and the giant central market next door. Loud, and almost all locals.","best":"9 to 11 for dim sum, 12 to 3 for chifa.","safe":"Pickpocket central, especially in December. Bring as little as you can."},{"name":"Rímac","tag":"Oldest and sketchiest","lat":-12.0375,"lng":-77.0255,"z":16,"vibe":"Right across the river from Centro. A 1611 promenade, a Franciscan convent and the old bullring, all falling apart in a good-looking way.","best":"Weekday late morning, Uber door to door.","safe":"Roughest spot on this map. Don't walk around, and skip Cerro San Cristóbal."},{"name":"Santa Beatriz","tag":"Art museum and fountains","lat":-12.0655,"lng":-77.0355,"z":16,"vibe":"Two parks. MALI is the city's art museum, in an 1870s exhibition hall. The Circuito Mágico is a park full of lit-up fountains that fills with families at night.","best":"MALI during the day (closed Mondays). Fountain shows start around 7:15.","safe":"Fine inside the parks. Don't walk between them at night."},{"name":"Miraflores","tag":"Cliffs and ceviche","lat":-12.1205,"lng":-77.0345,"z":15,"vibe":"The polished, touristy middle of Lima. Paragliders off the cliffs, cats all over Parque Kennedy, a mall built into the cliff, and more good food per block than anywhere else. Av. La Mar is ceviche row.","best":"Ceviche for lunch, the Malecón at sunset (around 6:20), Kennedy at night.","safe":"Feels safe and it's patrolled. Phones get grabbed on Av. Larco and off café tables, sometimes by someone on a bike."},{"name":"Surquillo","tag":"Where the chefs shop","lat":-12.1182,"lng":-77.0248,"z":17,"vibe":"Scrappy working-class neighborhood across the expressway from Miraflores. Mercado No. 1 is where Lima's chefs buy fish and fruit, and the counters around it do cheap, great lunch.","best":"10 to 2.","safe":"Fine around the market in the daytime. Don't wander the side streets at night."},{"name":"Barranco","tag":"Murals and the best nights","lat":-12.1478,"lng":-77.0218,"z":16,"vibe":"The artsy beach neighborhood. Pastel mansions, murals, the Bridge of Sighs and a chapel on the cliff. Galleries and coffee by day, the best bar-hopping in Lima at night. Av. Grau is cheap and young. The streets by the bridge are chiller, with better drinks.","best":"5 to 8 for the bridge and sunset, bars from 9. The Grau strip goes off Thursday to Saturday after 11.","safe":"The main blocks are busy and fine at night. Skip the beach stairs late, and Uber home after 1."},{"name":"Chorrillos","tag":"Fishing wharf, huge view","lat":-12.168,"lng":-77.0295,"z":15,"vibe":"Old fishing town at the south end of the bay. A wharf with boats, pelicans and cheap ceviche, and the Morro Solar hill above it with the best view of the whole city.","best":"Morning for the wharf, a clear afternoon for the view.","safe":"Only go up Morro Solar by car and in daylight. People get robbed at the lookout. Be out before dark."},{"name":"San Isidro","tag":"Banks and an olive grove","lat":-12.1005,"lng":-77.037,"z":15,"vibe":"The money district, plus a 400-year-old olive grove. Suits at lunch, empty streets at night, and a few very good restaurants and cocktail bars.","best":"A morning walk in El Olivar. Dinner or drinks at night.","safe":"One of the safest parts of Lima. Grab a car at night because the streets empty out."},{"name":"Pueblo Libre","tag":"Larco and old bars","lat":-12.0755,"lng":-77.0665,"z":15,"vibe":"Sleepy old-Lima neighborhood with low colonial houses. No tourists except at Museo Larco, the best museum in the city, and a bar that's been pouring since 1880.","best":"Larco's open 9 to 7, the garden café till 10.","safe":"Chill. Uber there and back."},{"name":"Callao","tag":"Port grit, street art","lat":-12.0605,"lng":-77.1485,"z":16,"vibe":"Lima's port town. Salty, rough and proud of it. A few blocks of old mansions got turned into a street-art and gallery strip next to an 18th-century fort.","best":"11 to 5, Tuesday to Sunday.","safe":"Stay in the fixed-up blocks and Uber in and out. Leave before dusk."},{"name":"La Punta","tag":"Beach town, sea lions","lat":-12.0718,"lng":-77.1625,"z":15,"vibe":"A quiet little peninsula at the tip of Callao that feels like a beach town. Pastel houses, rowing clubs, pebble beaches. The sea lion boats leave from here.","best":"Catch a 10 AM boat, then seafood for lunch.","safe":"Safe once you're there. Take a car through Callao."},{"name":"Pachacámac","tag":"Ruins, an hour south","lat":-12.2557,"lng":-76.9068,"z":15,"vibe":"A huge adobe temple city on sand hills over the Pacific. Older than the Incas and way emptier than Machu Picchu.","best":"Tickets 9 to 4:30, closed Mondays.","safe":"Fine at the site. Uber or a tour."}];
     const PLAN = [{"day":"Thursday, Dec 3","title":"Old town, then Central","gist":"Old town during the day, everyone. Two of us have Central at 7 PM, the other two eat nearby, then everyone meets up after.","pre":"Before you go: book a cathedral slot for about 12:20 at catedraldelima.org.pe (S/30). Bring cash and your passport. Central crew: keep lunch light, dinner's a 3-hour tasting menu.","steps":[["9:15 AM","Uber from [[hotel|the hotel]] to [[san-francisco|San Francisco church]] (Jr. Ancash and Jr. Lampa). 30–45 min, S/20–35."],["10:00","[[san-francisco|Catacombs tour]]. About 45 min, pay at the door (around S/15–20). No photos inside."],["11:00","[[casa-literatura|Casa de la Literatura]], the old train station across the street. Free, 20 min."],["11:30","Walk to the [[guard-change|palace gates]] on [[plaza-de-armas|Plaza de Armas]]. The guard change runs 11:45 to about 12:15. Free."],["12:20","[[catedral-de-lima|Cathedral]], on the slot you booked."],["1:15 PM","Lunch at [[el-cordano|El Cordano]], next to the palace. Butifarra sandwich and a chilcano."],["2:30","Walk [[jiron-de-la-union|Jirón de la Unión]] down to [[plaza-san-martin|Plaza San Martín]]. Phone in your pocket."],["3:30","Pisco sour at the [[bolivarcito|Bolivarcito]]. If the bar's shut, try the [[hotel-maury-bar|Hotel Maury bar]]."],["4:30","Uber back to [[hotel|the hotel]] from Plaza San Martín. Don't hang around Centro after dark. Shower, change."],["6:30 PM","Uber to Barranco, 10–20 min, S/10–15."],["7:00","The two with the booking: [[central-kjolle|Central]], Av. Pedro de Osma 301. Dress up a little. Plan on about 3 hours."],["7:00","The other two: dinner at [[isolina|Isolina]], a six-minute walk from Central (book it, get the cau cau and the costillar), or ceviche at [[canta-rana|Canta Rana]] (open till 10)."],["10:15","Everyone meets at [[juanito-s|Juanito's]] on the plaza for a nightcap. Uber home from the door."]]},{"day":"Friday, Dec 4","title":"Free day, Lady Bee at 9:30","gist":"One thing in the morning, ceviche for lunch, Barranco at sunset, Lady Bee at 9:30 PM, all four of us.","pre":"Doing the sea lion boat? Book it by Thursday. Lady Bee has food, so don't eat a full dinner before.","steps":[["Morning","Pick one: the [[sea-lion-boats|sea lion boat]] from La Punta (meet 10 AM, back about 1, around $75, leave the hotel by 8:45), the [[pachacamac|Pachacámac]] ruins (an hour by Uber, S/15), or take it easy on the [[parque-del-amor|Malecón]] and maybe go [[paragliding|paragliding]]."],["12:00","Ceviche at [[la-mar|La Mar]] or [[punto-azul|Punto Azul]]. No reservations, so show up right at noon."],["Afternoon","Nap. Seriously."],["5:30 PM","Uber to Barranco (10–20 min, S/10–15). Get dropped at [[parque-municipal|Parque Municipal]]."],["5:50","Walk to the [[puente-de-los-suspiros|Bridge of Sighs]], lights come on at 6. Sunset is about 6:20 from the [[mirador|mirador]] behind the church."],["7:00","Snack and a drink, not dinner: anticuchos at [[el-tio-mario|Tío Mario]] under the bridge, or a beer at the [[ayacucho-bars|bars on Ayacucho]]."],["9:30","[[lady-bee|Lady Bee]], Av. Pedro de Osma 205. Five-minute walk from the bridge. Older maps have the wrong address, so trust this pin. Smart casual."],["After","[[juanito-s|Juanito's]] for cheap beers, [[la-noche-de-barranco|La Noche]] for live music, or the [[sanchez-carrion-strip|Sánchez Carrión strip]] if you want loud."],["Home","Uber from the bar door. Don't walk down to the beach road."]]},{"day":"Saturday, Dec 5","title":"Mérito at 1:30, then home","gist":"Light breakfast, big lunch at Mérito, all four of us. Airport at night.","pre":"Check out by noon and leave your bags at the front desk before lunch.","steps":[["8–11 AM","Breakfast at the [[bioferia-sat|Bioferia]] farmers market in Parque Reducto, usually 8 to 2 on Saturdays. Keep it light."],["By noon","Check out of [[hotel|the hotel]] and leave your bags at the front desk."],["1:00 PM","Uber to Barranco, 10–20 min, S/10–15."],["1:30","[[merito|Mérito]], Jr. 28 de Julio 206, Barranco. Share the choclo a la brasa, octopus, fish curry and pork belly with arepas, then the flan."],["After lunch","Gelato at [[blu-gelateria|Blu]] down the street, then last gifts at [[dedalo|Dédalo]] in Barranco or the [[craft-markets|craft markets]] on Petit Thouars."],["6:20","Last sunset on the cliffs at [[parque-del-amor|Parque del Amor]]."],["7:45 PM","Grab bags from [[hotel|the hotel]] and Uber to the airport. For a flight around midnight you want to be there 3 hours early, and it's 45–75 min on a Saturday night. The new terminal only has one road in. Grab [[la-lucha|La Lucha]] sandwiches to go if you're hungry."]]}];
     const CAVE = [{"id":"museo-larco","big":"LOOK AT OLD POTS","small":"Museo Larco. Best museum in Lima. Some of the pots are naughty."},{"id":"la-mar","big":"EAT RAW FISH","small":"Ceviche at La Mar. Lunch only, get there at noon."},{"id":"puente-de-los-suspiros","big":"GO BARRANCO WHEN DARK","small":"Bridge lights up at 6, then bars."},{"id":"parque-del-amor","big":"WATCH SUN GO AWAY","small":"Cliffs at Parque del Amor, about 6:20."},{"id":"huaca-pucllana","big":"SEE BIG MUD PYRAMID","small":"Huaca Pucllana at night, Wed to Sun, 7 to 10."}];
+    const HOODS = {"type":"FeatureCollection","features":[]};
     const REGIONS = [{"key":"__all","label":"All Lima","bounds":[[-12.18,-77.17],[-12.03,-76.99]]},{"key":"Centro","label":"Centro","bounds":[[-12.07104,-77.0417],[-12.03346,-77.0179]]},{"key":"Miraflores","label":"Miraflores","bounds":[[-12.13449,-77.05369],[-12.10943,-77.02228]]},{"key":"Barranco","label":"Barranco","bounds":[[-12.15464,-77.02685],[-12.13672,-77.01425]]},{"key":"San Isidro","label":"San Isidro","bounds":[[-12.10797,-77.05657],[-12.06764,-77.01574]]},{"key":"Pueblo Libre","label":"Pueblo Libre","bounds":[[-12.09093,-77.07315],[-12.07278,-77.06225]]},{"key":"Chorrillos","label":"Chorrillos","bounds":[[-12.17426,-77.03618],[-12.16231,-77.02698]]},{"key":"Callao","label":"Callao + La Punta","bounds":[[-12.0735,-77.16537],[-12.05837,-77.14733]]},{"key":"South","label":"Pachacámac + south","bounds":[[-12.31662,-76.90684],[-12.25569,-76.83601]]}];
 
     const COLOR = { see: "var(--see)", eat: "var(--eat)", drink: "var(--drink)", do: "var(--do)", booked: "var(--sun)" };
@@ -619,27 +660,64 @@
     L.tileLayer(esri + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 16 }).addTo(map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 
+    // neighborhood outlines sit between the tiles and the pins
+    map.createPane("hoods").style.zIndex = 350;
+    map.getPane("hoods").style.pointerEvents = "none";
+    L.geoJSON(HOODS, {
+      pane: "hoods",
+      interactive: false,
+      style: (f) => ({
+        color: f.properties.kind === "hood" ? "#f4a62a" : "#ffffff",
+        opacity: f.properties.kind === "hood" ? 0.6 : 0.42,
+        weight: 1.6,
+        dashArray: "1 6",
+        lineCap: "round",
+        fillColor: f.properties.kind === "hood" ? "#f4a62a" : "#ffffff",
+        fillOpacity: 0.035,
+      }),
+    }).addTo(map);
+    for (const f of HOODS.features) {
+      L.marker(f.properties.lab, {
+        pane: "hoods", interactive: false, keyboard: false,
+        icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="hoodlbl ${f.properties.kind}">${esc(f.properties.label)}</div>` }),
+      }).addTo(map);
+    }
+
     const box = document.getElementById("mapbox");
     const setZoomClass = () => {
       const z = map.getZoom();
       box.classList.toggle("zl1", z >= 14);
       box.classList.toggle("zl2", z >= 16);
       box.classList.toggle("zl3", z >= 17);
+      box.classList.toggle("zh", z >= 12 && z <= 16);
     };
     map.on("zoomend", setZoomClass);
     setZoomClass();
 
+    // ---------- done list (saved on this device) ----------
+    const DONE_KEY = "lima-done-v1";
+    const done = new Set();
+    try { for (const id of JSON.parse(localStorage.getItem(DONE_KEY) || "[]")) done.add(id); } catch (_) { /* private mode */ }
+    const saveDone = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify([...done])); } catch (_) { /* private mode */ } };
+    const isDone = (p) => done.has(p.id);
+
+    function pinIcon(p) {
+      const d = isDone(p);
+      const cls = (p.holo ? "pin holo" : p.home ? "pin home" : p.b ? "pin bk" : `pin t${p.t}`) + (d ? " done" : "");
+      const html = (p.holo ? '<div class="h"></div>' : p.home ? HOME : p.b ? STAR : `<span style="background:${COLOR[p.g]}"></span>`) + (d ? '<b class="ck">✓</b>' : "");
+      const size = p.holo ? 32 : p.home ? 34 : p.b ? 30 : 26;
+      return L.divIcon({ className: cls, html, iconSize: [size, size] });
+    }
+    const labelText = (p) => esc(p.s) + (isDone(p) ? " ✓" : "");
+    const labelClass = (p) => "lbl" + (p.holo ? " holo" : p.home ? " home" : p.b ? " bk" : ` t${p.t}`) + (isDone(p) ? " done" : "");
+
     const layer = L.layerGroup().addTo(map);
     const byId = {};
     for (const p of P) {
-      const cls = p.holo ? "pin holo" : p.home ? "pin home" : p.b ? "pin bk" : `pin t${p.t}`;
-      const html = p.holo ? '<div class="h"></div>' : p.home ? HOME : p.b ? STAR : `<span style="background:${COLOR[p.g]}"></span>`;
-      const size = p.holo ? 32 : p.home ? 34 : p.b ? 30 : 26;
-      const icon = L.divIcon({ className: cls, html, iconSize: [size, size] });
-      const m = L.marker([p.la, p.lo], { icon, title: p.s, alt: p.s, riseOnHover: true, zIndexOffset: p.home ? 1500 : p.holo ? 1200 : p.b ? 1000 : (3 - p.t) * 100 });
-      m.bindTooltip(esc(p.s), {
+      const m = L.marker([p.la, p.lo], { icon: pinIcon(p), title: p.s, alt: p.s, riseOnHover: true, zIndexOffset: p.home ? 1500 : p.holo ? 1200 : p.b ? 1000 : (3 - p.t) * 100 });
+      m.bindTooltip(labelText(p), {
         permanent: true, direction: "right", offset: [p.home || p.holo ? 14 : p.b ? 12 : 7, 0],
-        className: "lbl" + (p.holo ? " holo" : p.home ? " home" : p.b ? " bk" : ` t${p.t}`), interactive: false
+        className: labelClass(p), interactive: false
       });
       m.on("click", () => openCard(p, false));
       p.m = m;
@@ -665,13 +743,15 @@
     map.on("zoomend moveend", () => requestAnimationFrame(declutter));
 
     // ---------- filters ----------
-    const state = { kind: "all", must: false };
+    let active = null;
+    const state = { kind: "all", must: false, hideDone: false };
     function applyFilter() {
       layer.clearLayers();
       for (const p of P) {
         const kindOk = state.kind === "all" || p.g === state.kind || p.b || p.home || p.holo;
         const mustOk = !state.must || p.t === 1 || p.b || p.home || p.holo;
-        if (kindOk && mustOk) layer.addLayer(p.m);
+        const doneOk = !state.hideDone || !isDone(p) || p === active;
+        if (kindOk && mustOk && doneOk) layer.addLayer(p.m);
       }
       requestAnimationFrame(declutter);
     }
@@ -691,8 +771,12 @@
     must.addEventListener("click", () => {
       state.must = !state.must;
       must.setAttribute("aria-pressed", String(state.must));
-      must.style.background = state.must ? "var(--fg)" : "";
-      must.style.color = state.must ? "#000" : "";
+      applyFilter();
+    });
+    const hideDone = document.getElementById("hideDone");
+    hideDone.addEventListener("click", () => {
+      state.hideDone = !state.hideDone;
+      hideDone.setAttribute("aria-pressed", String(state.hideDone));
       applyFilter();
     });
     applyFilter();
@@ -710,16 +794,12 @@
 
     // ---------- card ----------
     const card = document.getElementById("card");
-    let active = null;
-    function openCard(p, fly) {
-      if (active) active.m.getElement()?.classList.remove("on");
-      active = p;
-      if (!layer.hasLayer(p.m)) layer.addLayer(p.m);
+    function renderCard(p) {
       const kindColor = p.home ? "#fff" : COLOR[p.b ? "booked" : p.g];
       const rows = [["Booked", p.when], ["Hours", p.h], ["Price", p.pr], ["Where", p.ad]].filter((r) => r[1]);
       card.innerHTML = `
         <button type="button" class="x" aria-label="Close">×</button>
-        <div class="kick"><i class="${p.holo ? "holo-dot" : ""}" style="background:${kindColor}"></i>${esc(CAT[p.c] || p.c)} · ${esc(p.a)}${p.home ? "" : p.b ? ' · <span class="must">Booked</span>' : p.t === 1 ? ' · <span class="must">Must-do</span>' : ""}</div>
+        <div class="kick"><i class="${p.holo ? "holo-dot" : ""}" style="background:${kindColor}"></i>${esc(CAT[p.c] || p.c)} · ${esc(p.a)}${isDone(p) ? ' · <span class="donetag">☑ Done</span>' : p.home ? "" : p.b ? ' · <span class="must">Booked</span>' : p.t === 1 ? ' · <span class="must">Must-do</span>' : ""}</div>
         <h3>${esc(p.nm)}</h3>
         <p>${esc(p.w)}</p>
         ${p.tp ? `<p class="tip">${esc(p.tp)}</p>` : ""}
@@ -727,12 +807,20 @@
         <div class="acts">
           <a href="https://maps.apple.com/?q=${encodeURIComponent(p.nm)}&ll=${p.la},${p.lo}" target="_blank" rel="noopener">Apple Maps</a>
           <a href="https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}" target="_blank" rel="noopener">Google Maps</a>
+          ${p.home ? "" : `<button type="button" class="dn" aria-pressed="${isDone(p)}">${isDone(p) ? "☑ Done" : "Mark done"}</button>`}
           <button type="button" class="share">Share</button>
         </div>`;
-      card.hidden = false;
-      card.scrollTop = 0;
       card.querySelector(".x").addEventListener("click", closeCard);
       card.querySelector(".share").addEventListener("click", () => share(p));
+      card.querySelector(".dn")?.addEventListener("click", () => toggleDone(p));
+    }
+    function openCard(p, fly) {
+      if (active) active.m.getElement()?.classList.remove("on");
+      active = p;
+      if (!layer.hasLayer(p.m)) layer.addLayer(p.m);
+      renderCard(p);
+      card.hidden = false;
+      card.scrollTop = 0;
       history.replaceState(null, "", "#" + p.id);
       const el = p.m.getElement();
       if (el) el.classList.add("on");
@@ -870,14 +958,15 @@
     });
 
     // ---------- every place ----------
+    function rowInner(p) {
+      return `<i class="${p.holo ? "holo-dot" : ""}" style="background:${p.home ? "#fff" : COLOR[p.b ? "booked" : p.g]}"></i>
+          <span><b>${esc(p.nm)}</b>${isDone(p) ? '<em class="donetag">☑ Done</em>' : p.home ? "<em>Our hotel</em>" : p.holo ? "<em>Casino</em>" : p.b ? "<em>Booked</em>" : p.t === 1 ? "<em>Must-do</em>" : ""}<small>${esc(p.w)}</small></span>`;
+    }
     document.getElementById("lists").innerHTML = REGIONS.filter((r) => r.key !== "__all").map((r) => {
       const ps = P.filter((p) => p.r === r.key);
       return `<details class="reg">
         <summary>${esc(r.label)}<span>${ps.length} spots</span></summary>
-        <ul class="plist">${ps.map((p) => `<li><button type="button" data-id="${p.id}">
-          <i class="${p.holo ? "holo-dot" : ""}" style="background:${p.home ? "#fff" : COLOR[p.b ? "booked" : p.g]}"></i>
-          <span><b>${esc(p.nm)}</b>${p.home ? "<em>Our hotel</em>" : p.holo ? "<em>Casino</em>" : p.b ? "<em>Booked</em>" : p.t === 1 ? "<em>Must-do</em>" : ""}<small>${esc(p.w)}</small></span>
-        </button></li>`).join("")}</ul>
+        <ul class="plist">${ps.map((p) => `<li><button type="button" data-id="${p.id}">${rowInner(p)}</button></li>`).join("")}</ul>
       </details>`;
     }).join("");
     document.getElementById("lists").addEventListener("click", (e) => {
@@ -888,6 +977,59 @@
     });
 
     // ---------- deep link ----------
+    // ---------- done: toggle, count, share ----------
+    const listable = P.filter((p) => !p.home);
+    document.getElementById("doneOf").textContent = listable.length;
+    function refreshDoneCount() {
+      document.getElementById("doneN").textContent = listable.filter(isDone).length;
+    }
+    function refreshPin(p) {
+      p.m.setIcon(pinIcon(p));
+      const tip = p.m.getTooltip();
+      tip.options.className = labelClass(p);
+      tip.setContent(labelText(p));
+      const el = tip.getElement();
+      if (el) el.classList.toggle("done", isDone(p));
+      if (p === active) p.m.getElement()?.classList.add("on");
+    }
+    function refreshRow(p) {
+      const btn = document.querySelector(`#lists button[data-id="${p.id}"]`);
+      if (btn) btn.innerHTML = rowInner(p);
+    }
+    function toggleDone(p) {
+      if (isDone(p)) done.delete(p.id); else done.add(p.id);
+      saveDone();
+      refreshPin(p);
+      refreshRow(p);
+      refreshDoneCount();
+      if (p === active) renderCard(p);
+      say(isDone(p) ? "Marked done" : "Unmarked");
+      requestAnimationFrame(declutter);
+    }
+    document.getElementById("shareDone").addEventListener("click", async () => {
+      const ids = listable.filter(isDone).map((p) => p.id);
+      if (!ids.length) { say("Mark something done first."); return; }
+      const url = location.origin + location.pathname + "#done=" + ids.join(",");
+      if (navigator.share) {
+        try { await navigator.share({ title: "My Lima checklist", url }); } catch (_) { /* closed the sheet */ }
+        return;
+      }
+      try { await navigator.clipboard.writeText(url); say("Link copied"); }
+      catch (_) { say("Couldn't copy. Copy the address bar instead."); }
+    });
+    // a shared list arrives as #done=id,id,id and gets added to this phone's list
+    if (location.hash.startsWith("#done=")) {
+      let added = 0;
+      for (const id of decodeURIComponent(location.hash.slice(6)).split(",")) {
+        if (byId[id] && !done.has(id)) { done.add(id); added++; }
+      }
+      saveDone();
+      for (const p of P) refreshPin(p);
+      history.replaceState(null, "", location.pathname);
+      say(added ? `Added ${added} done spot${added > 1 ? "s" : ""} from a shared list` : "Nothing new in that list");
+    }
+    refreshDoneCount();
+
     let fromHash = null;
     try { fromHash = byId[decodeURIComponent(location.hash.slice(1))]; } catch (_) { /* bad hash, ignore */ }
     if (fromHash) {
